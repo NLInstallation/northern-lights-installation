@@ -74,6 +74,7 @@ export default function Home() {
         <nav aria-label="Main navigation">
           <a href="#services">Lights &amp; décor</a>
           <a href="#faq">FAQ</a>
+          <a href="/support">Support</a>
           <a className="nav-cta" href="#quote">Get an estimate</a>
         </nav>
       </header>
