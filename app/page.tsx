@@ -16,7 +16,7 @@ const questions = [
   ["Do you work in my area?", "We serve Kansas City and surrounding communities. Include your property’s ZIP code in your request so we can confirm service at your property."],
   ["What should I include for an estimate?", "Tell us which parts of the property you’d like to light, any yard décor you have in mind, your preferred colors, and any date you have in mind. If you’re still deciding, choose “Not sure yet” on the form."],
   ["Can I send a photo of my property?", "Yes. Reply to your quote confirmation email with a photo from the street or a picture of a display you like."],
-  ["Does requesting an estimate reserve an installation?", "The estimate starts the conversation. We’ll review the design, pricing, and scheduling with you before you book."],
+  ["Does requesting an estimate reserve an installation?", "Requesting an estimate is free. Once you approve your quote, a deposit is required to reserve your installation date."],
 ];
 
 function BrandBulb() {
@@ -150,7 +150,7 @@ export default function Home() {
             <div className="success-message" role="status">
               <span className="success-icon">✓</span>
               <h3>Thanks for reaching out.</h3>
-              <p>We received your estimate request and will be in touch about your project.</p>
+              <p>We received your request and will follow up with you. Once you approve your quote, a deposit is required to reserve your installation date.</p>
               <button type="button" className="text-link" onClick={() => { setSent(false); setMode(""); setFeet(""); setLights(""); setSelectedService(""); }}>Send another request</button>
             </div>
           ) : (
@@ -177,7 +177,7 @@ export default function Home() {
                 <div role="status" aria-live="polite">{estimate && <>
                   <h3>Your estimated price is {estimate.amount}</h3>
                   <p>{estimate.detail}</p>
-                  <p>Want to move forward? Send your details below so we can confirm the scope, service area, and final price.</p>
+                  <p>Want to move forward? Send your details below so we can confirm the scope, service area, and final price. A deposit is required to book.</p>
                 </>}</div>
                 <button type="button" className="text-link" onClick={() => setMode("review")}>Unsure about footage? Request a review</button>
               </>}
@@ -233,7 +233,7 @@ export default function Home() {
                   We couldn’t send your request. Please try again in a moment.
                 </p>
               )}
-              <p className="form-footnote">No obligation. Just a conversation about your project.</p>
+              <p className="form-footnote">Requesting an estimate is free. A deposit is required to reserve your installation date.</p>
               </>}
             </>
           )}
