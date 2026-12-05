@@ -1,5 +1,6 @@
 "use client";
 
+import { rooflineEstimate } from "./roofline-estimate";
 import { supplyOptions } from "./supply-options";
 import { FormEvent, useState } from "react";
 
@@ -34,6 +35,11 @@ function BrandBulb() {
 
 export default function Home() {
   const [selectedService, setSelectedService] = useState("");
+  const [mode, setMode] = useState("");
+  const [feet, setFeet] = useState("");
+  const [lights, setLights] = useState("");
+  const instant = mode === "instant";
+  const estimate = instant ? rooflineEstimate(feet, lights) : null;
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
@@ -104,7 +110,7 @@ export default function Home() {
               <div>
                 <h3>{service.title}</h3>
                 <p>{service.copy}</p>
-                <a href="#quote" onClick={() => { setSent(false); setSendFailed(false); setSelectedService(service.option); }}>Discuss {service.title.toLowerCase()}</a>
+                <a href="#quote" onClick={() => { setSent(false); setSendFailed(false); setMode("review"); setSelectedService(service.option); }}>Discuss {service.title.toLowerCase()}</a>
               </div>
             </article>
           ))}
@@ -136,7 +142,7 @@ export default function Home() {
         <div className="quote-copy">
           <div className="section-kicker">LET’S LIGHT UP THE SEASON</div>
           <h2>Request your<br /><em>estimate.</em></h2>
-          <p>Tell us a little about your project. We’ll be in touch to discuss the next step.</p>
+          <p>See an instant price for a simple one-story roofline, or let us help design and price your display.</p>
           <a className="contact-email" href="mailto:nlightsinstallation@gmail.com">nlightsinstallation@gmail.com</a>
         </div>
         <form className="quote-form" action="/api/quote" method="post" onSubmit={handleSubmit} aria-busy={sending}>
@@ -145,11 +151,37 @@ export default function Home() {
               <span className="success-icon">✓</span>
               <h3>Thanks for reaching out.</h3>
               <p>We received your estimate request and will be in touch about your project.</p>
-              <button type="button" className="text-link" onClick={() => setSent(false)}>Send another request</button>
+              <button type="button" className="text-link" onClick={() => { setSent(false); setMode(""); setFeet(""); setLights(""); setSelectedService(""); }}>Send another request</button>
             </div>
           ) : (
             <>
-              <div className="form-title">PROJECT DETAILS</div>
+              <label>How would you like your estimate?
+                <select name="quoteMode" value={mode} onChange={event => setMode(event.target.value)} required>
+                  <option value="" disabled>Choose an option</option>
+                  <option value="instant">Get an instant roofline estimate</option>
+                  <option value="review">Have Northern Lights review my project</option>
+                </select>
+              </label>
+              {instant && <>
+                <p>For a simple, single-story roofline. For peaks, multiple stories, trees, or yard décor, choose project review above.</p>
+                <input type="hidden" name="service" value="Residential holiday lighting" />
+                <label>About how many feet do you want lit?
+                  <input name="feet" type="number" inputMode="numeric" min="1" max="1000" step="1" placeholder="e.g. 100" value={feet} onChange={event => setFeet(event.target.value)} required />
+                </label>
+                <label>Who will supply the lights?
+                  <select name="supplies" value={lights} onChange={event => setLights(event.target.value)} required>
+                    <option value="" disabled>Choose an option</option>
+                    {supplyOptions.slice(0, 2).map(option => <option key={option}>{option}</option>)}
+                  </select>
+                </label>
+                <div role="status" aria-live="polite">{estimate && <>
+                  <h3>Your estimated price is {estimate.amount}</h3>
+                  <p>{estimate.detail}</p>
+                  <p>Want to move forward? Send your details below so we can confirm the scope, service area, and final price.</p>
+                </>}</div>
+                <button type="button" className="text-link" onClick={() => setMode("review")}>Unsure about footage? Request a review</button>
+              </>}
+              {(mode === "review" || estimate) && <>
               <label>Your name<input name="name" autoComplete="name" placeholder="Full name" maxLength={120} required /></label>
               <div className="form-row">
                 <label>Email address<input name="email" autoComplete="email" type="email" placeholder="you@example.com" maxLength={254} required /></label>
@@ -167,7 +199,7 @@ export default function Home() {
               <label>Property ZIP code (required)
                 <input name="location" autoComplete="postal-code" placeholder="e.g. 66204" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a 5-digit ZIP code or ZIP+4, such as 66204 or 66204-1234." maxLength={10} required />
               </label>
-              <label>What are you looking for?
+              {!instant && <><label>What are you looking for?
                 <select name="service" value={selectedService} onChange={(event) => setSelectedService(event.target.value)} required>
                   <option value="" disabled>Select a service</option>
                   <option>Residential holiday lighting</option>
@@ -184,6 +216,7 @@ export default function Home() {
                   {supplyOptions.map((option) => <option key={option}>{option}</option>)}
                 </select>
               </label>
+              </>}
               <label>Tell us about your project<textarea name="message" rows={3} maxLength={3000} placeholder="Which holiday are you celebrating? Tell us your colors, display ideas, and preferred dates…" /></label>
               <label className="discount-option">
                 <input type="checkbox" name="veteranDiscount" value="requested" />
@@ -201,6 +234,7 @@ export default function Home() {
                 </p>
               )}
               <p className="form-footnote">No obligation. Just a conversation about your project.</p>
+              </>}
             </>
           )}
         </form>
