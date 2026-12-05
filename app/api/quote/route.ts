@@ -1,3 +1,4 @@
+import { rooflineEstimate } from "../../roofline-estimate";
 import { supplyOptions } from "../../supply-options";
 
 import zipCoverage from "./zip-coverage.json";
@@ -9,7 +10,7 @@ const coverageByPrefix: Record<string, string> = zipCoverage;
 
 const emailPattern = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/;
 
-function customerThankYou(propertyZip: string, outside: boolean) {
+function customerThankYou(propertyZip: string, outside: boolean, estimate: string) {
   const subject = "Thank you for your estimate request";
   const receipt = `Thank you for requesting an estimate from Northern Lights Installation. We received your estimate request for the property in ZIP code ${propertyZip}.`;
   const nextStep = outside ? "You’ll also receive a note about service availability for this ZIP code." : "We’ll review your project details and follow up about your estimate. You can reply here with any corrections or a photo of the property.";
@@ -17,11 +18,12 @@ function customerThankYou(propertyZip: string, outside: boolean) {
 
   return {
     subject,
-    text: [receipt, nextStep, signature].join("\n\n"),
+    text: [receipt, estimate, nextStep, signature].filter(Boolean).join("\n\n"),
     html: `<!doctype html>
       <html lang="en"><body style="margin:0;padding:24px;color:#203b32;font:16px/1.6 Arial,Helvetica,sans-serif">
         <div style="max-width:560px;border-top:3px solid #c4a465">
           <p>${receipt}</p>
+          ${estimate ? `<p>${estimate}</p>` : ""}
           <p>${nextStep}</p>
           <p style="color:#153c32;font-family:Georgia,serif">${signature}</p>
         </div>
@@ -50,6 +52,12 @@ export async function POST(request: Request) {
     typeof message !== "string" || message.length > 3000
   ) {
     return Response.json({ error: "Invalid quote request." }, { status: 400 });
+  }
+
+  const instant = fields.quoteMode === "instant";
+  const estimate = instant ? rooflineEstimate(fields.feet, supplies) : null;
+  if (instant && (!estimate || service !== "Residential holiday lighting")) {
+    return Response.json({ error: "Check the roofline estimate details." }, { status: 400 });
   }
 
   const hasAddress = ["street", "city", "state"].some(key => key in fields);
@@ -90,6 +98,7 @@ export async function POST(request: Request) {
           reply_to: email,
           subject: "New estimate request | Northern Lights Installation",
           text: [
+            ...(estimate ? [estimate.detail] : []),
             `Name: ${name.trim()}`,
             `Email: ${email}`,
             `Phone: ${phone.trim() || "Not provided"}`,
@@ -107,7 +116,7 @@ export async function POST(request: Request) {
           from: sender,
           to: [email],
           reply_to: quoteInbox,
-          ...customerThankYou(location, outside),
+          ...customerThankYou(location, outside, estimate?.detail || ""),
         },
         ...(outside ? [{
           from: sender,
@@ -148,6 +157,7 @@ export async function POST(request: Request) {
                 "Project Details": message.trim(),
                 Status: "New Request",
                 Notes: [
+                  ...(estimate ? [estimate.detail] : []),
                   ...(address ? [`Installation address: ${address}`] : []),
                   `Supplies: ${supplies || "Not specified"}`,
                   `Coverage: ${outside ? "Outside service area" : coverage === "I" ? "Inside service area" : "Review ZIP"}`,
