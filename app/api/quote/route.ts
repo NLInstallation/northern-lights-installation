@@ -52,6 +52,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid quote request." }, { status: 400 });
   }
 
+  const hasAddress = ["street", "city", "state"].some(key => key in fields);
+  const { street, city, state } = fields;
+  let address = "";
+  if (hasAddress) {
+    if (typeof street !== "string" || !street.trim() || street.length > 160 ||
+        typeof city !== "string" || !city.trim() || city.length > 100 ||
+        (state !== "KS" && state !== "MO")) {
+      return Response.json({ error: "Enter the installation address." }, { status: 400 });
+    }
+    address = `${street.trim()}, ${city.trim()}, ${state} ${location}`;
+  }
+
   const apiKey = process.env.RESEND_API_KEY;
   const sender = process.env.RESEND_FROM_EMAIL;
   const quoteInbox = process.env.QUOTE_INBOX;
@@ -81,6 +93,7 @@ export async function POST(request: Request) {
             `Name: ${name.trim()}`,
             `Email: ${email}`,
             `Phone: ${phone.trim() || "Not provided"}`,
+            ...(address ? [`Installation address: ${address}`] : []),
             `Property ZIP code: ${location}`,
             `Service area: ${outside ? "Outside the 75-mile radius" : coverage === "I" ? "Within the 75-mile radius" : "ZIP not located — please review"}`,
             `Service: ${service.trim()}`,
@@ -135,6 +148,7 @@ export async function POST(request: Request) {
                 "Project Details": message.trim(),
                 Status: "New Request",
                 Notes: [
+                  ...(address ? [`Installation address: ${address}`] : []),
                   `Supplies: ${supplies || "Not specified"}`,
                   `Coverage: ${outside ? "Outside service area" : coverage === "I" ? "Inside service area" : "Review ZIP"}`,
                   ...(fields.veteranDiscount === "requested" ? ["Veteran discount requested"] : []),

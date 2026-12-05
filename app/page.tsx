@@ -155,6 +155,15 @@ export default function Home() {
                 <label>Email address<input name="email" autoComplete="email" type="email" placeholder="you@example.com" maxLength={254} required /></label>
                 <label>Phone number (optional)<input name="phone" autoComplete="tel" type="tel" placeholder="(555) 555-5555" maxLength={50} /></label>
               </div>
+              <label>Installation street address<input name="street" autoComplete="address-line1" placeholder="Street address, including unit if applicable" maxLength={160} required /></label>
+              <div className="form-row">
+                <label>City<input name="city" autoComplete="address-level2" maxLength={100} required /></label>
+                <label>State<select name="state" autoComplete="address-level1" defaultValue="" required>
+                  <option value="" disabled>Select state</option>
+                  <option value="KS">Kansas</option>
+                  <option value="MO">Missouri</option>
+                </select></label>
+              </div>
               <label>Property ZIP code (required)
                 <input name="location" autoComplete="postal-code" placeholder="e.g. 66204" pattern="[0-9]{5}(-[0-9]{4})?" title="Enter a 5-digit ZIP code or ZIP+4, such as 66204 or 66204-1234." maxLength={10} required />
               </label>
