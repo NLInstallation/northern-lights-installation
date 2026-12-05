@@ -113,6 +113,41 @@ export async function POST(request: Request) {
     });
 
     if (delivery.ok) {
+      // Email is the durable copy if Airtable is unavailable or at its plan limit.
+      const token = process.env.AIRTABLE_API_TOKEN;
+      const base = process.env.AIRTABLE_BASE_ID;
+      const table = process.env.AIRTABLE_TABLE_ID;
+      if (token && base && table) {
+        try {
+          const saved = await fetch(`https://api.airtable.com/v0/${encodeURIComponent(base)}/${encodeURIComponent(table)}`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              fields: {
+                "Customer Name": name.trim(),
+                Email: email,
+                Phone: phone.trim(),
+                "ZIP Code": location,
+                "Service Requested": service.trim(),
+                "Project Details": message.trim(),
+                Status: "New Request",
+                Notes: [
+                  `Supplies: ${supplies || "Not specified"}`,
+                  `Coverage: ${outside ? "Outside service area" : coverage === "I" ? "Inside service area" : "Review ZIP"}`,
+                  ...(fields.veteranDiscount === "requested" ? ["Veteran discount requested"] : []),
+                ].join("\n"),
+              },
+            }),
+            signal: AbortSignal.timeout(4000),
+          });
+          if (!saved.ok) console.error("Airtable quote sync failed. Recover from the quote inbox.", saved.status);
+        } catch {
+          console.error("Airtable quote sync unavailable. Recover from the quote inbox.");
+        }
+      }
       return Response.json({ ok: true });
     }
     console.error("Resend rejected quote delivery.", delivery.status);
