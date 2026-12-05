@@ -13,7 +13,7 @@ const emailPattern = /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]+$/;
 function customerThankYou(propertyZip: string, outside: boolean, estimate: string) {
   const subject = "Thank you for your estimate request";
   const receipt = `Thank you for requesting an estimate from Northern Lights Installation. We received your estimate request for the property in ZIP code ${propertyZip}.`;
-  const nextStep = outside ? "You’ll also receive a note about service availability for this ZIP code." : "We’ll review your project details and follow up about your estimate. You can reply here with any corrections or a photo of the property.";
+  const nextStep = outside ? "You’ll also receive a note about service availability for this ZIP code." : "We’ll review your project details and follow up about your estimate. Once you approve your quote, a deposit is required to reserve your installation date. You can reply here with any corrections or a photo of the property.";
   const signature = "Northern Lights Installation";
 
   return {
