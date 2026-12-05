@@ -90,7 +90,7 @@ export default function Home() {
         <div className="hero-content">
           <p className="eyebrow">YEAR-ROUND INSTALLATION IN KANSAS CITY</p>
           <h1>Lights for<br /><em>every holiday.</em></h1>
-          <p className="hero-copy">We install holiday lighting and yard décor for Kansas City homes and businesses all year long. Use your own decorations or have us supply them. We offer discounted rates for veterans.</p>
+          <p className="hero-copy">We install holiday lighting and yard décor for Kansas City homes and businesses all year long. Bring your own decorations, or choose our high-quality outdoor lights. We select them with Kansas City’s unpredictable weather in mind so you can enjoy the glow all season with peace of mind. We offer discounted rates for veterans.</p>
           <div className="hero-actions">
             <a className="button button-gold" href="#quote">Get a complimentary estimate</a>
             <a className="text-link" href="#services">Explore lights and décor</a>
@@ -177,6 +177,7 @@ export default function Home() {
                 <div role="status" aria-live="polite">{estimate && <>
                   <h3>Your estimated price is {estimate.amount}</h3>
                   <p>{estimate.detail}</p>
+                  {lights === supplyOptions[1] && <p>Your estimate includes high-quality outdoor lights selected for Kansas City weather and season-long use.</p>}
                   <p>Want to move forward? Send your details below so we can confirm the scope, service area, and final price. A deposit is required to book.</p>
                 </>}</div>
                 <button type="button" className="text-link" onClick={() => setMode("review")}>Unsure about footage? Request a review</button>
