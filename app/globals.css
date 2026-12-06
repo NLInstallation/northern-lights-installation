@@ -217,3 +217,19 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
     transform: none;
   }
 }
+
+.quote-form [role="status"] + button.text-link {
+  color: #164b37;
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
